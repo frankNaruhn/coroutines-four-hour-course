@@ -1,5 +1,4 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -13,7 +12,6 @@ group = "com.kotlinconf.workshop"
 version = "1.0-SNAPSHOT"
 
 kotlin {
-    @OptIn(ExperimentalKotlinGradlePluginApi::class)
     compilerOptions {
         optIn.add("kotlin.time.ExperimentalTime")
     }
@@ -22,47 +20,40 @@ kotlin {
     jvm()
 
     sourceSets {
-        val commonMain by getting {
-            dependencies {
-                implementation(compose.components.resources)
-            }
+        commonMain.dependencies {
+            implementation(compose.components.resources)
         }
-        val jvmMain by getting {
-            dependencies {
-                implementation(projects.shared)
-                implementation(projects.server)
-                implementation(compose.desktop.currentOs)
-                implementation(compose.materialIconsExtended)
-                implementation(libs.androidx.lifecycle.viewmodel)
-                implementation(libs.androidx.lifecycle.viewmodel.compose)
-                implementation(libs.kotlinx.coroutines.core)
-                implementation(libs.kotlinx.coroutines.swing)
-                implementation(libs.kotlinx.serialization.json)
-                implementation(libs.retrofit)
-                implementation(libs.retrofit.mock)
-                implementation(libs.retrofit.serialization)
-                implementation(libs.ktor.client.core)
-                implementation(libs.ktor.client.cio)
+        jvmMain.dependencies {
+            implementation(projects.shared)
+            implementation(projects.server)
+            implementation(compose.desktop.currentOs)
+            implementation(compose.materialIconsExtended)
+            implementation(libs.androidx.lifecycle.viewmodel)
+            implementation(libs.androidx.lifecycle.viewmodel.compose)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.coroutines.swing)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.retrofit)
+            implementation(libs.retrofit.mock)
+            implementation(libs.retrofit.serialization)
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.cio)
 
-                implementation(libs.ktor.client.content.negotiation)
-                implementation(libs.ktor.client.serialization)
-                implementation(libs.ktor.serialization.json)
-                implementation(libs.ktor.client.okhttp)
-                implementation(libs.ktor.client.websockets)
-                implementation(libs.okhttp)
-                implementation(libs.kotlinx.datetime)
-                implementation(libs.logback.classic)
-                implementation(libs.kotlinx.collections.immutable)
-            }
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.client.serialization)
+            implementation(libs.ktor.serialization.json)
+            implementation(libs.ktor.client.okhttp)
+            implementation(libs.ktor.client.websockets)
+            implementation(libs.okhttp)
+            implementation(libs.kotlinx.datetime)
+            implementation(libs.logback.classic)
+            implementation(libs.kotlinx.collections.immutable)
         }
-        val jvmTest by getting {
-            dependencies {
-                implementation(kotlin("test"))
-                implementation(libs.kotlinx.coroutines.test)
-                implementation(libs.junit.jupiter)
-                implementation(libs.turbine)
-
-            }
+        jvmTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.junit.jupiter)
+            implementation(libs.turbine)
         }
     }
 }
