@@ -1,25 +1,30 @@
 package com.kotlinconf.workshop.tasks.cancellation
 
-import kotlinx.coroutines.*
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.random.Random
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
-suspend fun main() = coroutineScope {
-    val myJob = launch {
-        while (true) {
-            try {
-                doSomeWorkThatMayFail()
-            } catch (e: Exception) {
-                println("Oops! ${e.message}")
+suspend fun main() =
+    coroutineScope {
+        val myJob =
+            launch {
+                while (true) {
+                    try {
+                        doSomeWorkThatMayFail()
+                    } catch (e: MyException) {
+                        println("Oops! ${e.message}")
+                    }
+                }
             }
-        }
+        delay(2.seconds)
+        println("Enough!")
+        myJob.cancelAndJoin()
+        println("✅ Process finished correctly.")
     }
-    delay(2.seconds)
-    println("Enough!")
-    myJob.cancelAndJoin()
-    println("✅ Process finished correctly.")
-}
 
 suspend fun doSomeWorkThatMayFail() {
     delay(300.milliseconds)
@@ -30,4 +35,6 @@ suspend fun doSomeWorkThatMayFail() {
     }
 }
 
-class MyException(message: String): Exception(message)
+class MyException(
+    message: String,
+) : Exception(message)
