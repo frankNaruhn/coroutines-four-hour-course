@@ -24,16 +24,17 @@ class ArticlesViewModel(
     private val blockingService: BlogServiceBlocking,
     private val service: BlogService,
 ) : ViewModel() {
-    private val coroutineExceptionHandler = CoroutineExceptionHandler { _, exception ->
-        markLoadingCompletion(exception)
-    }
+    private val coroutineExceptionHandler =
+        CoroutineExceptionHandler { _, exception ->
+            markLoadingCompletion(exception)
+        }
 
     // Task: Use SupervisorJob for the dedicated loadingScope.
     // Replace Job(...) with SupervisorJob(...) so a failed loading attempt in LoadingMode.UNSTABLE_NETWORK
     // doesn't permanently cancel the loadingScope and break later loading attempts.
     // initial code: Job(viewModelScope.coroutineContext.job)
     private val loadingScope =
-        CoroutineScope(Job(viewModelScope.coroutineContext.job) + Dispatchers.Main)
+        CoroutineScope(SupervisorJob(viewModelScope.coroutineContext.job) + Dispatchers.Main)
 
     var loadingMode by mutableStateOf(BLOCKING)
         private set
@@ -74,50 +75,51 @@ class ArticlesViewModel(
         saveParams(loadingMode)
         clearResults()
         cancellationEnabled = true
-        loadingJob = loadingScope.launch(coroutineExceptionHandler) {
-            val startTime = TimeSource.Monotonic.markNow()
-            when (loadingMode) {
-                BLOCKING -> {
-                    val articleList = loadArticles(blockingService)
-                    updateResults(articleList, startTime)
-                }
+        loadingJob =
+            loadingScope.launch(coroutineExceptionHandler) {
+                val startTime = TimeSource.Monotonic.markNow()
+                when (loadingMode) {
+                    BLOCKING -> {
+                        val articleList = loadArticles(blockingService)
+                        updateResults(articleList, startTime)
+                    }
 
-                SUSPENDING -> {
-                    val articleList = loadArticles(service)
-                    updateResults(articleList, startTime)
-                }
+                    SUSPENDING -> {
+                        val articleList = loadArticles(service)
+                        updateResults(articleList, startTime)
+                    }
 
-                CONCURRENT -> {
-                    val articleList = loadArticlesConcurrently(service)
-                    updateResults(articleList, startTime)
-                }
+                    CONCURRENT -> {
+                        val articleList = loadArticlesConcurrently(service)
+                        updateResults(articleList, startTime)
+                    }
 
-                NON_CANCELABLE -> {
-                    val articleList = loadArticlesNonCancelable(service)
-                    updateResults(articleList, startTime)
-                }
+                    NON_CANCELABLE -> {
+                        val articleList = loadArticlesNonCancelable(service)
+                        updateResults(articleList, startTime)
+                    }
 
-                WITH_PROGRESS -> {
-                    val articleFlow = observeArticlesLoading(service)
-                    updateResultsWithProgress(articleFlow, startTime)
-                }
+                    WITH_PROGRESS -> {
+                        val articleFlow = observeArticlesLoading(service)
+                        updateResultsWithProgress(articleFlow, startTime)
+                    }
 
-                CONCURRENT_WITH_PROGRESS -> {
-                    val articleFlow = observeArticlesConcurrently(service)
-                    updateResultsWithProgress(articleFlow, startTime)
-                }
+                    CONCURRENT_WITH_PROGRESS -> {
+                        val articleFlow = observeArticlesConcurrently(service)
+                        updateResultsWithProgress(articleFlow, startTime)
+                    }
 
-                UNSTABLE_NETWORK -> {
-                    val articles = observeArticlesUnstable(service)
-                    updateResultsWithProgress(articles, startTime)
-                }
+                    UNSTABLE_NETWORK -> {
+                        val articles = observeArticlesUnstable(service)
+                        updateResultsWithProgress(articles, startTime)
+                    }
 
-                UNSTABLE_WITH_RETRY -> {
-                    val articles = observeArticlesUnstableWithRetry(service)
-                    updateResultsWithProgress(articles, startTime)
+                    UNSTABLE_WITH_RETRY -> {
+                        val articles = observeArticlesUnstableWithRetry(service)
+                        updateResultsWithProgress(articles, startTime)
+                    }
                 }
             }
-        }
     }
 
     private fun updateResults(
@@ -145,11 +147,12 @@ class ArticlesViewModel(
     }
 
     private fun markLoadingCompletion(throwable: Throwable? = null) {
-        loadingStatus = when {
-            throwable is CancellationException -> CANCELED
-            throwable != null -> FAILED
-            else -> COMPLETED
-        }
+        loadingStatus =
+            when {
+                throwable is CancellationException -> CANCELED
+                throwable != null -> FAILED
+                else -> COMPLETED
+            }
         newLoadingEnabled = true
         cancellationEnabled = false
     }
