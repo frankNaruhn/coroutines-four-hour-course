@@ -20,21 +20,26 @@ fun Application.configureChatRouting(chat: Chat = Chat()) {
 // Task: Implement chat server using SharedFlow
 suspend fun handleSocket(
     socket: WebSocketServerSession,
-    chat: Chat
+    chat: Chat,
 ) {
     coroutineScope {
         launch {
-            // use socket.receiveDeserialized<ChatMessage>() to receive a message from the WebSocket
+            while (true) {
+                val chatMessage = socket.receiveDeserialized<ChatMessage>()
+                chat.broadcastMessage(chatMessage)
+            }
         }
         launch {
-            // use socket.sendSerialized(message) to send a message to the WebSocket
+            chat.messageFlow.collect {
+                socket.sendSerialized(it)
+            }
         }
     }
 }
 
 class Chat {
     val messageFlow: SharedFlow<ChatMessage>
-        field = MutableSharedFlow()
+        field = MutableSharedFlow(replay = 10)
 
     suspend fun broadcastMessage(message: ChatMessage) {
         messageFlow.emit(message)
